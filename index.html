@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeetingDistill — From Meeting Chaos to Pure Clarity</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --navy-bg:      #05071c;
+            --navy-dark:    #080c26;
+            --navy-card:    #0d1340;
+            --navy-inner:   #111a4e;
+            --navy-border:  rgba(255,255,255,0.07);
+            --teal:         #00d4ff;
+            --teal-mid:     #00b4d8;
+            --teal-dim:     rgba(0,212,255,0.65);
+            --teal-glow:    rgba(0,212,255,0.12);
+            --teal-border:  rgba(0,212,255,0.28);
+            --white:        #ffffff;
+            --text-2:       #94a3b8;
+            --text-3:       #64748b;
+            --green:        #10b981;
+            --red-bg:       rgba(239,68,68,0.1);
+            --red-border:   rgba(239,68,68,0.3);
+            --red-text:     #fca5a5;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--navy-bg);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 90% 55% at 50% -5%, rgba(0,212,255,0.10) 0%, transparent 65%),
+                radial-gradient(ellipse 50% 35% at 95% 85%, rgba(0,100,180,0.07) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Layout ── */
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Topbar ── */
+        .topbar {
+            display: flex;
+            justify-content: flex-end;
+            padding: 22px 28px 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .gear-btn {
+            background: var(--teal-glow);
+            border: 1px solid var(--teal-border);
+            border-radius: 10px;
+            color: var(--teal-dim);
+            cursor: pointer;
+            padding: 9px 12px;
+            font-size: 17px;
+            line-height: 1;
+            transition: all 0.2s;
+        }
+        .gear-btn:hover {
+            background: rgba(0,212,255,0.18);
+            color: var(--teal);
+            border-color: var(--teal-dim);
+            box-shadow: 0 0 14px rgba(0,212,255,0.2);
+        }
+
+        /* ── Hero ── */
+        .hero {
+            text-align: center;
+            padding: 28px 24px 56px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.8rem, 7vw, 5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 25%, #90e8ff 60%, var(--teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+            margin-bottom: 8px;
+        }
+
+        .byline {
+            font-size: 0.88rem;
+            color: var(--text-3);
+            font-style: italic;
+            margin-bottom: 22px;
+        }
+
+        .hero-tagline {
+            font-size: 1.05rem;
+            color: var(--text-2);
+            max-width: 640px;
+            margin: 0 auto;
+            line-height: 1.75;
+        }
+
+        .hero-tagline .hl {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        .tagline-line2 {
+            display: block;
+            margin-top: 4px;
+            font-size: 0.97rem;
+            color: var(--text-3);
+        }
+
+        /* ── Main Card ── */
+        .main-card {
+            background: var(--navy-card);
+            border: 1px solid var(--navy-border);
+            border-radius: 22px;
+            padding: 38px 40px;
+            margin-bottom: 26px;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+        }
+
+        /* ── Section label ── */
+        .s-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--teal-dim);
+            margin-bottom: 12px;
+        }
+
+        /* ── Type Selector ── */
+        .type-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .type-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 16px 14px 14px;
+            background: rgba(255,255,255,0.025);
+            border: 1.5px solid rgba(255,255,255,0.09);
+            border-radius: 14px;
+            color: var(--text-2);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .type-btn:hover {
+            border-color: var(--teal-border);
+            color: var(--white);
+            background: rgba(0,212,255,0.05);
+        }
+        .type-btn.active {
+            border-color: var(--teal);
+            color: var(--white);
+            background: rgba(0,212,255,0.09);
+            box-shadow: 0 0 22px rgba(0,212,255,0.14);
+        }
+        .type-btn .t-emoji {
+            display: block;
+            font-size: 1.55rem;
+            margin-bottom: 6px;
+        }
+        .type-btn .t-sub {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 400;
+            color: var(--text-3);
+            margin-top: 3px;
+        }
+        .type-btn.active .t-sub {
+            color: var(--text-2);
+        }
+
+        /* ── Textarea ── */
+        #meetingInput {
+            width: 100%;
+            height: 230px;
+            background: rgba(4,6,22,0.75);
+            border: 1.5px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            color: var(--white);
+            font-family: inherit;
+            font-size: 0.97rem;
+            line-height: 1.65;
+            padding: 18px 20px;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 22px;
+        }
+        #meetingInput::placeholder { color: var(--text-3); }
+        #meetingInput:focus {
+            border-color: rgba(0,212,255,0.45);
+            box-shadow: 0 0 0 3px rgba(0,212,255,0.07);
+        }
+
+        /* ── Error ── */
+        .error-msg {
+            display: none;
+            background: var(--red-bg);
+            border: 1px solid var(--red-border);
+            border-radius: 10px;
+            padding: 13px 18px;
+            color: var(--red-text);
+            font-size: 0.88rem;
+            margin-bottom: 18px;
+        }
+
+        /* ── Distill Button ── */
+        .distill-btn {
+            width: 100%;
+            padding: 19px;
+            background: linear-gradient(135deg, #00c6e8 0%, #0083c9 100%);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-family: inherit;
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .distill-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -120%;
+            width: 80%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+            transition: left 0.55s ease;
+        }
+        .distill-btn:hover::after { left: 140%; }
+        .distill-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 36px rgba(0,180,216,0.42);
+        }
+        .distill-btn:active { transform: translateY(0); }
+        .distill-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 17px; height: 17px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.65s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Output Section ── */
+        .output-section { display: none; }
+        .output-section.visible { display: block; }
+
+        .out-card {
+            background: var(--navy-card);
+            border: 1px solid rgba(0,212,255,0.18);
+            border-radius: 22px;
+            overflow: hidden;
+            margin-bottom: 22px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.4), 0 0 50px rgba(0,212,255,0.04);
+        }
+
+        .out-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 17px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            background: rgba(0,212,255,0.035);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .out-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--teal);
+        }
+
+        .out-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .act-btn {
+            padding: 7px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.11);
+            border-radius: 8px;
+            color: var(--text-2);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: all 0.18s;
+            white-space: nowrap;
+        }
+        .act-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+            border-color: rgba(255,255,255,0.22);
+        }
+        .act-btn.teal {
+            background: rgba(0,212,255,0.08);
+            border-color: rgba(0,212,255,0.28);
+            color: var(--teal);
+        }
+        .act-btn.teal:hover {
+            background: rgba(0,212,255,0.18);
+            border-color: var(--teal-dim);
+            color: var(--white);
+        }
+
+        /* ── Skeleton loader ── */
+        .skel-wrap {
+            padding: 30px 28px;
+            display: none;
+        }
+        .skel {
+            border-radius: 6px;
+            height: 11px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg,
+                rgba(255,255,255,0.04) 0%,
+                rgba(255,255,255,0.09) 50%,
+                rgba(255,255,255,0.04) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 1.6s infinite;
+        }
+        @keyframes shimmer {
+            0%   { background-position: -200% 0; }
+            100% { background-position:  200% 0; }
+        }
+
+        /* ── Rendered Output ── */
+        .out-body { padding: 30px 30px 28px; }
+
+        .out-rendered h2 {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--teal);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin: 26px 0 10px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid rgba(0,212,255,0.18);
+        }
+        .out-rendered h2:first-child { margin-top: 0; }
+
+        .out-rendered h3 {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--white);
+            margin: 14px 0 7px;
+        }
+
+        .out-rendered p {
+            color: var(--text-2);
+            line-height: 1.72;
+            margin-bottom: 9px;
+            font-size: 0.95rem;
+        }
+
+        .out-rendered ul,
+        .out-rendered ol {
+            padding-left: 22px;
+            margin-bottom: 12px;
+        }
+        .out-rendered li {
+            color: var(--text-2);
+            line-height: 1.7;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+        .out-rendered strong { color: var(--white); font-weight: 600; }
+        .out-rendered em    { color: var(--teal-dim); }
+
+        /* ── Email Card ── */
+        .email-card {
+            background: var(--navy-card);
+            border: 1px solid var(--navy-border);
+            border-radius: 22px;
+            overflow: hidden;
+            margin-bottom: 22px;
+            display: none;
+        }
+
+        .email-body {
+            padding: 28px 30px;
+            color: var(--text-2);
+            line-height: 1.75;
+            white-space: pre-wrap;
+            font-size: 0.94rem;
+            display: none;
+        }
+
+        /* ── Settings Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(4,6,20,0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--navy-card);
+            border: 1px solid rgba(0,212,255,0.22);
+            border-radius: 22px;
+            padding: 38px;
+            width: 100%;
+            max-width: 470px;
+            margin: 0 20px;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.65), 0 0 60px rgba(0,212,255,0.07);
+        }
+
+        .modal-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 26px;
+        }
+        .modal-ttl {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--white);
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-3);
+            cursor: pointer;
+            font-size: 1.25rem;
+            line-height: 1;
+            padding: 4px;
+            transition: color 0.18s;
+        }
+        .modal-close:hover { color: var(--white); }
+
+        .modal label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--teal-dim);
+            margin-bottom: 9px;
+        }
+
+        .modal input[type="password"] {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(4,6,22,0.8);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 11px;
+            color: var(--white);
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 9px;
+        }
+        .modal input[type="password"]:focus {
+            border-color: rgba(0,212,255,0.45);
+            box-shadow: 0 0 0 3px rgba(0,212,255,0.08);
+        }
+
+        .modal-hint {
+            font-size: 0.78rem;
+            color: var(--text-3);
+            margin-bottom: 22px;
+            line-height: 1.55;
+        }
+
+        .modal-save {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00c6e8, #0083c9);
+            border: none;
+            border-radius: 11px;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .modal-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 7px 22px rgba(0,180,216,0.38);
+        }
+
+        .key-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: var(--text-3);
+        }
+        .key-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--text-3);
+            flex-shrink: 0;
+        }
+        .key-status.active { color: var(--green); }
+        .key-status.active .key-dot {
+            background: var(--green);
+            box-shadow: 0 0 7px rgba(16,185,129,0.5);
+        }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            padding: 13px 20px;
+            background: var(--navy-inner);
+            border: 1px solid var(--teal-border);
+            border-radius: 11px;
+            color: var(--white);
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+            transform: translateY(16px);
+            opacity: 0;
+            transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            padding: 44px 24px;
+            color: var(--text-3);
+            font-size: 0.84rem;
+        }
+        footer a {
+            color: var(--teal-dim);
+            text-decoration: none;
+            transition: color 0.18s;
+        }
+        footer a:hover { color: var(--teal); }
+
+        /* ── Responsive ── */
+        @media (max-width: 620px) {
+            .main-card { padding: 26px 22px; }
+            .type-selector { flex-direction: column; }
+            .out-actions { gap: 6px; }
+            .act-btn { padding: 7px 10px; font-size: 0.74rem; }
+            .out-header { padding: 14px 18px; }
+            .out-body, .skel-wrap { padding: 22px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Settings Modal ── -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-hdr">
+            <span class="modal-ttl">⚙️ AI Settings</span>
+            <button class="modal-close" id="closeModal" aria-label="Close">✕</button>
+        </div>
+        <label for="apiKeyInput">API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="Enter your API key..." autocomplete="off" spellcheck="false">
+        <div class="modal-hint">To use this tool, enter your Anthropic API key below, or visit <a href="https://sherry-tan.vercel.app" target="_blank" rel="noopener" style="color:var(--teal-dim);">sherry-tan.vercel.app</a> to connect with Sherry.</div>
+        <button class="modal-save" id="saveKeyBtn">Save Key</button>
+        <div class="key-status" id="keyStatus">
+            <div class="key-dot"></div>
+            <span id="keyStatusText">No key saved</span>
+        </div>
+    </div>
+</div>
+
+<!-- ── Top bar ── -->
+<div class="topbar">
+    <button class="gear-btn" id="settingsBtn" title="AI Settings" aria-label="Settings">⚙️</button>
+</div>
+
+<div class="container">
+
+    <!-- ── Hero ── -->
+    <section class="hero">
+        <h1>MeetingDistill</h1>
+        <p class="byline">by Sherry Tan</p>
+        <p class="hero-tagline">
+            Raw notes, full transcript, or just your memory — whatever you walked away with,
+            <span class="hl">MeetingDistill</span> turns it into pure, actionable clarity.&nbsp;⚡
+        </p>
+    </section>
+
+    <!-- ── Input Card ── -->
+    <div class="main-card">
+        <div class="s-label">What do you have?</div>
+        <div class="type-selector" id="typeSelector">
+            <button class="type-btn active" data-type="notes">
+                <span class="t-emoji">📝</span>
+                Raw Notes
+                <span class="t-sub">I jotted some things down</span>
+            </button>
+            <button class="type-btn" data-type="transcript">
+                <span class="t-emoji">📄</span>
+                Transcript
+                <span class="t-sub">I have the full recording transcript</span>
+            </button>
+            <button class="type-btn" data-type="memory">
+                <span class="t-emoji">🧠</span>
+                From Memory
+                <span class="t-sub">I need to reconstruct from memory</span>
+            </button>
+        </div>
+
+        <div class="s-label">Your Meeting Content</div>
+        <textarea id="meetingInput" placeholder="Paste your raw meeting notes here... anything you captured during the meeting"></textarea>
+
+        <div class="error-msg" id="errorMsg"></div>
+
+        <button class="distill-btn" id="distillBtn">⚡ Distill My Meeting</button>
+    </div>
+
+    <!-- ── Output Section ── -->
+    <div class="output-section" id="outputSection">
+
+        <!-- Summary card -->
+        <div class="out-card">
+            <div class="out-header">
+                <span class="out-title">✨ Meeting Intelligence</span>
+                <div class="out-actions">
+                    <button class="act-btn" id="copyBtn">📋 Copy</button>
+                    <button class="act-btn" id="downloadBtn">⬇️ Download</button>
+                    <button class="act-btn teal" id="emailBtn">📧 Follow-up Email</button>
+                    <button class="act-btn" id="clearBtn">✕ Clear</button>
+                </div>
+            </div>
+            <div class="skel-wrap" id="skelWrap">
+                <div class="skel" style="width:55%;height:14px;margin-bottom:18px;"></div>
+                <div class="skel" style="width:92%;"></div>
+                <div class="skel" style="width:78%;"></div>
+                <div class="skel" style="width:85%;"></div>
+                <div class="skel" style="width:62%;height:14px;margin:22px 0 12px;"></div>
+                <div class="skel" style="width:88%;"></div>
+                <div class="skel" style="width:73%;"></div>
+                <div class="skel" style="width:65%;height:14px;margin:22px 0 12px;"></div>
+                <div class="skel" style="width:90%;"></div>
+                <div class="skel" style="width:76%;"></div>
+                <div class="skel" style="width:50%;"></div>
+            </div>
+            <div class="out-body" id="outBody" style="display:none;">
+                <div class="out-rendered" id="outRendered"></div>
+            </div>
+        </div>
+
+        <!-- Follow-up email card -->
+        <div class="email-card" id="emailCard">
+            <div class="out-header">
+                <span class="out-title">📧 Follow-up Email</span>
+                <div class="out-actions">
+                    <button class="act-btn" id="copyEmailBtn">📋 Copy Email</button>
+                    <button class="act-btn" id="closeEmailBtn">✕ Close</button>
+                </div>
+            </div>
+            <div class="skel-wrap" id="emailSkelWrap">
+                <div class="skel" style="width:45%;height:13px;margin-bottom:18px;"></div>
+                <div class="skel" style="width:68%;"></div>
+                <div class="skel" style="width:88%;margin-top:18px;"></div>
+                <div class="skel" style="width:82%;"></div>
+                <div class="skel" style="width:75%;"></div>
+                <div class="skel" style="width:90%;"></div>
+                <div class="skel" style="width:55%;"></div>
+            </div>
+            <div class="email-body" id="emailBody"></div>
+        </div>
+
+    </div><!-- /output-section -->
+
+</div><!-- /container -->
+
+<!-- ── Footer ── -->
+<footer>
+    Built by Sherry Tan | <a href="https://sherry-tan.vercel.app" target="_blank" rel="noopener">sherry-tan.vercel.app</a>
+</footer>
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  State
+// ═══════════════════════════════════════════
+let currentType = 'notes';
+let rawSummary  = '';
+let rawEmail    = '';
+
+const PLACEHOLDERS = {
+    notes:      "Paste your raw meeting notes here... anything you captured during the meeting",
+    transcript: "Paste your meeting transcript here... from Teams, Zoom, or Google Meet",
+    memory:     "Describe what happened in the meeting... attendees, topics discussed, decisions made, next steps"
+};
+
+const SYSTEM_PROMPTS = {
+    notes:      "Transform these raw meeting notes into a clean structured summary with: 1) Meeting Overview, 2) Key Decisions Made, 3) Action Items with owners and deadlines, 4) Key Discussion Points, 5) Next Steps. Be concise and professional.",
+    transcript: "Analyze this meeting transcript and extract: 1) Meeting Overview, 2) Key Decisions Made, 3) Action Items with owners and deadlines, 4) Key Discussion Points, 5) Next Steps. Ignore small talk and focus on substance.",
+    memory:     "Based on this meeting description, reconstruct a professional meeting summary with: 1) Meeting Overview, 2) Key Decisions Made, 3) Action Items with owners and deadlines, 4) Key Discussion Points, 5) Next Steps."
+};
+
+// ═══════════════════════════════════════════
+//  Element refs
+// ═══════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const typeSelector  = $('typeSelector');
+const meetingInput  = $('meetingInput');
+const distillBtn    = $('distillBtn');
+const outputSection = $('outputSection');
+const outRendered   = $('outRendered');
+const outBody       = $('outBody');
+const skelWrap      = $('skelWrap');
+const errorMsg      = $('errorMsg');
+const modalOverlay  = $('modalOverlay');
+const apiKeyInput   = $('apiKeyInput');
+const keyStatus     = $('keyStatus');
+const keyStatusText = $('keyStatusText');
+const emailCard     = $('emailCard');
+const emailBody     = $('emailBody');
+const emailSkelWrap = $('emailSkelWrap');
+const toastEl       = $('toast');
+
+// ═══════════════════════════════════════════
+//  Type selector
+// ═══════════════════════════════════════════
+typeSelector.addEventListener('click', e => {
+    const btn = e.target.closest('.type-btn');
+    if (!btn) return;
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentType = btn.dataset.type;
+    meetingInput.placeholder = PLACEHOLDERS[currentType];
+});
+
+// ═══════════════════════════════════════════
+//  Settings modal
+// ═══════════════════════════════════════════
+$('settingsBtn').addEventListener('click', () => {
+    modalOverlay.classList.add('open');
+    refreshKeyStatus();
+});
+$('closeModal').addEventListener('click',  () => modalOverlay.classList.remove('open'));
+modalOverlay.addEventListener('click', e  => { if (e.target === modalOverlay) modalOverlay.classList.remove('open'); });
+
+$('saveKeyBtn').addEventListener('click', () => {
+    const val = apiKeyInput.value.trim();
+    if (!val) return;
+    localStorage.setItem('md_key', val);
+    apiKeyInput.value = '';
+    refreshKeyStatus();
+    toast('API key saved ✓');
+    setTimeout(() => modalOverlay.classList.remove('open'), 700);
+});
+
+apiKeyInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('saveKeyBtn').click();
+});
+
+function refreshKeyStatus() {
+    const has = !!localStorage.getItem('md_key');
+    keyStatus.className = 'key-status' + (has ? ' active' : '');
+    keyStatusText.textContent = has ? 'Key saved & active' : 'No key saved';
+}
+refreshKeyStatus();
+
+// ═══════════════════════════════════════════
+//  Toast
+// ═══════════════════════════════════════════
+let toastTimer;
+function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════
+//  Error
+// ═══════════════════════════════════════════
+function showErr(msg) { errorMsg.textContent = msg; errorMsg.style.display = 'block'; }
+function hideErr()    { errorMsg.style.display = 'none'; }
+
+// ═══════════════════════════════════════════
+//  Lightweight Markdown → HTML
+// ═══════════════════════════════════════════
+function renderMd(text) {
+    const esc = s => s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+    const inline = s => s
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*\n]+)\*/g,   '<em>$1</em>')
+        .replace(/\*\*/g, '');
+
+    const lines  = text.split('\n');
+    let html     = '';
+    let inUl     = false;
+    let inOl     = false;
+
+    const closeList = () => {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+    };
+
+    for (const raw of lines) {
+        const line = raw;
+        const trimmed = line.trim();
+
+        // H1
+        if (/^#\s/.test(line)) {
+            closeList();
+            html += `<h2>${inline(esc(line.slice(2)))}</h2>`;
+        }
+        // H2
+        else if (/^##\s/.test(line)) {
+            closeList();
+            html += `<h3>${inline(esc(line.slice(3)))}</h3>`;
+        }
+        // Numbered section header like "1) Meeting Overview" (short line)
+        else if (/^\d+[.)]\s/.test(trimmed) && trimmed.length < 65 && !/^\d+[.)]\s.{40,}/.test(trimmed)) {
+            closeList();
+            const label = trimmed.replace(/^\d+[.)]\s/, '');
+            html += `<h2>${inline(esc(label))}</h2>`;
+        }
+        // Bold-only line (section header pattern)
+        else if (/^\*\*[^*]+\*\*\s*:?\s*$/.test(trimmed)) {
+            closeList();
+            html += `<h2>${inline(esc(trimmed))}</h2>`;
+        }
+        // Unordered list
+        else if (/^[\-*•]\s/.test(trimmed)) {
+            if (!inUl) { closeList(); html += '<ul>'; inUl = true; }
+            html += `<li>${inline(esc(trimmed.replace(/^[\-*•]\s/, '')))}</li>`;
+        }
+        // Ordered list
+        else if (/^\d+\.\s/.test(trimmed) && trimmed.length > 4) {
+            if (!inOl) { closeList(); html += '<ol>'; inOl = true; }
+            html += `<li>${inline(esc(trimmed.replace(/^\d+\.\s/, '')))}</li>`;
+        }
+        // Blank line
+        else if (trimmed === '') {
+            closeList();
+        }
+        // Paragraph
+        else {
+            closeList();
+            html += `<p>${inline(esc(trimmed))}</p>`;
+        }
+    }
+    closeList();
+    return html;
+}
+
+// ═══════════════════════════════════════════
+//  API
+// ═══════════════════════════════════════════
+async function callAI(system, user) {
+    const key = localStorage.getItem('md_key');
+    if (!key) throw new Error('No API key found — click ⚙️ to add your API key.');
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+            'Content-Type':   'application/json',
+            'x-api-key':      key,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+            model:      'claude-sonnet-4-6',
+            max_tokens: 2048,
+            system,
+            messages:   [{ role: 'user', content: user }]
+        })
+    });
+
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `Request failed (${res.status})`);
+    }
+
+    const data = await res.json();
+    return data.content[0].text;
+}
+
+// ═══════════════════════════════════════════
+//  Distill
+// ═══════════════════════════════════════════
+distillBtn.addEventListener('click', async () => {
+    const content = meetingInput.value.trim();
+    if (!content) {
+        showErr('Please paste your meeting content before distilling.');
+        return;
+    }
+
+    hideErr();
+    distillBtn.disabled = true;
+    distillBtn.innerHTML = '<span class="spinner"></span> Distilling...';
+
+    // Show section, show skeleton, hide body
+    outputSection.classList.add('visible');
+    skelWrap.style.display   = 'block';
+    outBody.style.display    = 'none';
+    emailCard.style.display  = 'none';
+    rawSummary = '';
+
+    setTimeout(() => outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+
+    try {
+        const result = await callAI(SYSTEM_PROMPTS[currentType], content);
+        rawSummary = result;
+        skelWrap.style.display = 'none';
+        outBody.style.display  = 'block';
+        outRendered.innerHTML  = renderMd(result);
+    } catch (err) {
+        skelWrap.style.display = 'none';
+        outputSection.classList.remove('visible');
+        showErr(err.message);
+    } finally {
+        distillBtn.disabled = false;
+        distillBtn.innerHTML = '⚡ Distill My Meeting';
+    }
+});
+
+// ═══════════════════════════════════════════
+//  Output actions
+// ═══════════════════════════════════════════
+$('copyBtn').addEventListener('click', () => {
+    if (!rawSummary) return;
+    navigator.clipboard.writeText(rawSummary).then(() => toast('Copied to clipboard ✓'));
+});
+
+$('downloadBtn').addEventListener('click', () => {
+    if (!rawSummary) return;
+    const blob = new Blob([rawSummary], { type: 'text/plain' });
+    const url  = URL.createObjectURL(blob);
+    const a    = Object.assign(document.createElement('a'), { href: url, download: 'meeting-summary.txt' });
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Downloading...');
+});
+
+$('clearBtn').addEventListener('click', () => {
+    outputSection.classList.remove('visible');
+    outRendered.innerHTML   = '';
+    outBody.style.display   = 'none';
+    emailCard.style.display = 'none';
+    rawSummary = '';
+    rawEmail   = '';
+    hideErr();
+});
+
+// ═══════════════════════════════════════════
+//  Follow-up email
+// ═══════════════════════════════════════════
+$('emailBtn').addEventListener('click', async () => {
+    if (!rawSummary) return;
+
+    emailCard.style.display    = 'block';
+    emailBody.style.display    = 'none';
+    emailSkelWrap.style.display = 'block';
+    rawEmail = '';
+
+    setTimeout(() => emailCard.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+
+    const emailSystem = "Based on this meeting summary, write a professional follow-up email ready to send to all meeting attendees. Include: a clear subject line (start with 'Subject: '), a warm opening, a brief recap of what was discussed, the key decisions made, action items assigned to specific people with deadlines, and clear next steps. Keep it concise, professional, and actionable. Format it as a ready-to-send email.";
+
+    try {
+        const result = await callAI(emailSystem, `Meeting Summary:\n\n${rawSummary}`);
+        rawEmail = result;
+        emailSkelWrap.style.display = 'none';
+        emailBody.style.display     = 'block';
+        emailBody.textContent       = result;
+    } catch (err) {
+        emailSkelWrap.style.display = 'none';
+        emailBody.style.display     = 'block';
+        emailBody.textContent       = '⚠️ Error generating email: ' + err.message;
+    }
+});
+
+$('copyEmailBtn').addEventListener('click', () => {
+    if (!rawEmail) return;
+    navigator.clipboard.writeText(rawEmail).then(() => toast('Email copied to clipboard ✓'));
+});
+
+$('closeEmailBtn').addEventListener('click', () => {
+    emailCard.style.display = 'none';
+});
+</script>
+</body>
+</html>
